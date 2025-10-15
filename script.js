@@ -130,6 +130,56 @@
     window.AOS.init();
   }
 
+  // Background orbs parallax (3D-like)
+  const orbs = Array.from(document.querySelectorAll(".orb"));
+  let mouseX = 0;
+  let mouseY = 0;
+  function updateOrbs() {
+    const scrolled = window.scrollY || window.pageYOffset || 0;
+    orbs.forEach((orb) => {
+      const speed = parseFloat(orb.getAttribute("data-speed") || "0.08");
+      const x = mouseX * 20 * speed;
+      const y = scrolled * speed + mouseY * 20 * speed;
+      orb.style.transform = `translate3d(${x}px, ${y}px, var(--z, -60px))`;
+    });
+  }
+  window.addEventListener("scroll", updateOrbs, { passive: true });
+  window.addEventListener("load", updateOrbs);
+  window.addEventListener("mousemove", (e) => {
+    mouseX = e.clientX / window.innerWidth - 0.5;
+    mouseY = e.clientY / window.innerHeight - 0.5;
+    updateOrbs();
+  });
+
+  // Animate skill bars when visible
+  const skillbars = Array.from(document.querySelectorAll(".skillbar"));
+  const skillObserver = new IntersectionObserver(
+    (entries) => {
+      entries.forEach((entry) => {
+        if (!entry.isIntersecting) return;
+        const el = entry.target;
+        const level = parseInt(el.getAttribute("data-level") || "0", 10);
+        const bar = el.querySelector(".skillbar__bar");
+        const valueEl = el.querySelector(".skillbar__value");
+        if (bar) bar.style.width = `${level}%`;
+        if (valueEl) {
+          const duration = 900;
+          const startTime = performance.now();
+          function frame(now) {
+            const p = Math.min(1, (now - startTime) / duration);
+            const current = Math.round(level * p);
+            valueEl.textContent = `${current}%`;
+            if (p < 1) requestAnimationFrame(frame);
+          }
+          requestAnimationFrame(frame);
+        }
+        skillObserver.unobserve(el);
+      });
+    },
+    { threshold: 0.5 }
+  );
+  skillbars.forEach((el) => skillObserver.observe(el));
+
   // Testimonials slider
   const slider = document.querySelector(".slider");
   const slidesTrack = document.querySelector(".slides");

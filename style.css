@@ -154,6 +154,8 @@ ul { padding-left: 1.2rem; }
   display: grid;
   place-items: center;
   background: linear-gradient(180deg, var(--secondary-light), #ffffff);
+  position: relative;
+  overflow: hidden;
 }
 
 .hero__grid {
@@ -198,6 +200,21 @@ ul { padding-left: 1.2rem; }
 .skill i { color: var(--accent-color); }
 
 .bulleted { margin: 0 0 2rem 0; }
+
+/* Resume upgrades */
+.resume__col h3 i { margin-right: 0.5rem; color: var(--accent-color); }
+.muted-sub { color: var(--muted); margin: 0.25rem 0 0.5rem; font-weight: 800; letter-spacing: 0.4px; text-transform: uppercase; font-size: 0.85rem; }
+
+.skills__bars { display: grid; gap: 0.75rem; margin: 0.5rem 0 1.25rem; }
+.skillbar { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 0.5rem 0.75rem; }
+.skillbar__label { font-weight: 700; display: inline-flex; align-items: center; gap: 0.5rem; }
+.skillbar__value { color: var(--muted); font-weight: 700; min-width: 3ch; text-align: right; }
+.skillbar__track { grid-column: 1 / -1; height: 10px; background: #eef2f7; border-radius: 999px; overflow: hidden; }
+.skillbar__bar { width: 0%; height: 100%; background: linear-gradient(90deg, var(--accent-color), #a78bfa); border-radius: 999px; transition: width 900ms ease; }
+
+.chips { list-style: none; padding: 0; margin: 0 0 1.5rem 0; display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.chip { display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.4rem 0.7rem; border-radius: 999px; background: #f3f4f6; border: 1px solid #eef2f7; }
+.chip i { color: var(--accent-color); }
 
 /* Cards (Projects, Goals) */
 .cards__grid {
