@@ -93,6 +93,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const modalTitle = document.getElementById('modal-title');
   const quoteBtn = document.getElementById('modal-quote');
   const closeSelectors = '[data-close="true"]';
+  const tickerViewport = document.getElementById('product-ticker');
 
   function openModal(product) {
     // Title
@@ -184,4 +185,64 @@ document.addEventListener('DOMContentLoaded', () => {
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape' && modalEl.classList.contains('open')) closeModal();
   });
+
+  // ---------- Ticker (auto-scrolling, one line at a time) ----------
+  if (tickerViewport) {
+    const list = tickerViewport.querySelector('.ticker-list');
+    const items = Array.from(tickerViewport.querySelectorAll('.ticker-item'));
+    let timerId = null;
+    const intervalMs = 2200;
+
+    function tickOnce() {
+      // Move first li to bottom with smooth translate
+      const first = list.firstElementChild;
+      if (!first) return;
+      const itemHeight = first.getBoundingClientRect().height;
+      list.style.transition = 'transform 420ms ease';
+      list.style.transform = `translateY(-${itemHeight}px)`;
+      // After transition completes, reset and append
+      setTimeout(() => {
+        list.style.transition = 'none';
+        list.appendChild(first);
+        list.style.transform = 'translateY(0)';
+      }, 440);
+    }
+
+    function start() {
+      stop();
+      timerId = setInterval(tickOnce, intervalMs);
+    }
+    function stop() {
+      if (timerId) clearInterval(timerId);
+      timerId = null;
+    }
+
+    // Pause on hover/focus within viewport
+    tickerViewport.addEventListener('mouseenter', stop);
+    tickerViewport.addEventListener('mouseleave', start);
+    tickerViewport.addEventListener('focusin', stop);
+    tickerViewport.addEventListener('focusout', start);
+
+    // Click/keyboard open modal from ticker
+    tickerViewport.addEventListener('click', (e) => {
+      const li = e.target.closest('.ticker-item');
+      if (!li) return;
+      const id = li.getAttribute('data-product-id');
+      const product = products.find(p => p.id === id);
+      if (product) openModal(product);
+    });
+    tickerViewport.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        const li = e.target.closest('.ticker-item');
+        if (!li) return;
+        e.preventDefault();
+        const id = li.getAttribute('data-product-id');
+        const product = products.find(p => p.id === id);
+        if (product) openModal(product);
+      }
+    });
+
+    // Kickoff
+    start();
+  }
 });
